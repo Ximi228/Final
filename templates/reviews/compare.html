@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Сравнение курсов</h3>
+<div class="table-responsive">
+  <table class="table table-bordered align-middle">
+    <thead><tr><th>Параметр</th>{% for c in courses %}<th>{{ c.title }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      <tr><td>Цена</td>{% for c in courses %}<td>{{ c.price }} ₽</td>{% endfor %}</tr>
+      <tr><td>Средний рейтинг</td>{% for c in courses %}<td>{{ c.rating|default:0 }}</td>{% endfor %}</tr>
+      <tr><td>Количество отзывов</td>{% for c in courses %}<td>{{ c.reviews_count|default:0 }}</td>{% endfor %}</tr>
+      <tr><td>Просмотры</td>{% for c in courses %}<td>👁 {{ c.views }}</td>{% endfor %}</tr>
+      <tr><td>Категория / уровень</td>{% for c in courses %}<td>{{ c.category }} / {{ c.get_level_display }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

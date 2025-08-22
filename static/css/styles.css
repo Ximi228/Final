@@ -1,0 +1,5 @@
+.hover-raise{ transition: transform .2s ease, box-shadow .2s ease;}
+.hover-raise:hover{ transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;}
+.stars{ --star: '★★★★★'; --bg:'☆☆☆☆☆'; font-size: 1rem; line-height:1; position:relative; display:inline-block;}
+.stars::before{ content: var(--bg); }
+.stars::after{ content: var(--star); position:absolute; left:0; top:0; width: var(--width, 0%); overflow:hidden; white-space:nowrap; }

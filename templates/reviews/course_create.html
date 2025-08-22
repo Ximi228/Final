@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Добавить курс</h3>
+<form method="post" enctype="multipart/form-data" class="card p-3 shadow-sm">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary">Создать</button>
+</form>
+{% endblock %}

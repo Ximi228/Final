@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">Каталог курсов</h1>
+<form class="row g-2 mb-3">
+  <div class="col-md-4">
+    <input name="q" value="{{ q }}" class="form-control" placeholder="Поиск по названию">
+  </div>
+  <div class="col-md-3">
+    <select name="category" class="form-select">
+      <option value="">Категория</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {% if category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="level" class="form-select">
+      <option value="">Уровень</option>
+      <option value="beginner" {% if level == 'beginner' %}selected{% endif %}>Новичок</option>
+      <option value="intermediate" {% if level == 'intermediate' %}selected{% endif %}>Средний</option>
+      <option value="advanced" {% if level == 'advanced' %}selected{% endif %}>Продвинутый</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="sort" class="form-select">
+      <option value="-rating" {% if sort == '-rating' %}selected{% endif %}>Сначала лучшие</option>
+      <option value="popularity" {% if sort == 'popularity' %}selected{% endif %}>Популярные</option>
+      <option value="price" {% if sort == 'price' %}selected{% endif %}>Цена ↑</option>
+      <option value="-price" {% if sort == '-price' %}selected{% endif %}>Цена ↓</option>
+    </select>
+  </div>
+  <div class="col-md-1">
+    <button class="btn btn-primary w-100">OK</button>
+  </div>
+</form>
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+  {% for course in courses %}
+    <div class="col">
+      <div class="card h-100 shadow-sm hover-raise">
+        {% if course.cover %}
+          <img src="{{ course.cover.url }}" class="card-img-top" style="height:180px;object-fit:cover;">
+        {% endif %}
+        <div class="card-body">
+          <h5 class="card-title">{{ course.title }}</h5>
+          <p class="small text-muted">{{ course.category }} • {{ course.get_level_display }}</p>
+          <div class="d-flex align-items-center gap-2">
+            <div class="stars" data-value="{{ course.rating|default:0 }}"></div>
+            <span class="small text-muted">({{ course.reviews_count|default:0 }})</span>
+          </div>
+          <p class="mt-2 fw-semibold">{{ course.price }} Сом</p>
+          <a href="{% url 'course_detail' course.id %}" class="btn btn-outline-primary btn-sm mt-2">Подробнее</a>
+          <a href="{% url 'compare' %}?a={{ course.id }}" class="btn btn-outline-secondary btn-sm mt-2">Сравнить</a>
+        </div>
+        <div class="card-footer bg-white">
+          <span class="small text-muted">👁 {{ course.views }}</span>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>Курсы не найдены.</p>
+  {% endfor %}
+</div>
+{% endblock %}

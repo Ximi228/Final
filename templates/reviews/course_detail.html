@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      {% if course.cover %}
+      <img src="{{ course.cover.url }}" class="card-img-top" style="max-height:320px;object-fit:cover;">
+      {% endif %}
+      <div class="card-body">
+        <h3>{{ course.title }}</h3>
+        <p class="text-muted">{{ course.category }} • {{ course.get_level_display }}</p>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div class="stars" data-value="{{ course.avg_rating }}"></div>
+          <span class="small text-muted">({{ course.reviews_count }})</span>
+          <span class="ms-auto small text-muted">👁 {{ course.views }}</span>
+        </div>
+        <p>{{ course.short_desc }}</p>
+        <p class="h5">Цена: {{ course.price }} ₽</p>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'toggle_favorite' course.id %}" class="btn btn-outline-danger btn-sm">
+            {% if is_favorite %}Убрать из избранного{% else %}В избранное{% endif %}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-body">
+        <h5>Отзывы</h5>
+        {% for r in reviews %}
+          <div class="border rounded p-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <div class="stars" data-value="{{ r.rating }}"></div>
+              <span class="small text-muted">{{ r.author.username }} • {{ r.created_at|date:"d.m.Y H:i" }}</span>
+              <span class="ms-auto small text-muted">👍 {{ r.likes_count }}</span>
+              {% if user.is_authenticated %}
+              <form method="post" action="{% url 'like_review' r.id %}">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-success">Полезно</button>
+              </form>
+              {% endif %}
+            </div>
+            <p class="mt-2">{{ r.text }}</p>
+            {% if r.attachment %}
+              {% if ".mp4" in r.attachment.url %}
+                <video src="{{ r.attachment.url }}" controls class="w-100 rounded"></video>
+              {% else %}
+                <img src="{{ r.attachment.url }}" class="img-fluid rounded">
+              {% endif %}
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="text-muted">Пока нет отзывов.</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+          <hr>
+          <h6>Оставить отзыв</h6>
+          <form method="post" enctype="multipart/form-data" action="{% url 'add_review' course.id %}">
+            {% csrf_token %}
+            <div class="mb-2">
+              <label class="form-label">Рейтинг</label>
+              <input type="number" name="rating" min="1" max="5" value="5" class="form-control" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Комментарий</label>
+              <textarea name="text" class="form-control" required></textarea>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Фото/видео (опционально)</label>
+              <input type="file" name="attachment" class="form-control" accept="image/*,video/*">
+            </div>
+            <button class="btn btn-primary">Отправить на модерацию</button>
+          </form>
+        {% else %}
+          <p><a href="{% url 'login' %}">Войдите</a>, чтобы оставить отзыв.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-body">
+        <h5>FAQ: Вопросы и ответы</h5>
+        {% for f in course.faqs.all %}
+          <div class="border rounded p-2 mb-2">
+            <p class="mb-1"><strong>Вопрос:</strong> {{ f.question }}</p>
+            <p class="mb-1"><strong>Ответ:</strong> {{ f.answer|default:'—' }}</p>
+            {% if user.is_authenticated and user.is_staff or user.is_authenticated and course.author_id == user.id %}
+            <form method="post" action="{% url 'answer_faq' f.id %}">{% csrf_token %}
+              <div class="input-group">
+                <input name="answer" class="form-control" placeholder="Ответ..." value="{{ f.answer|default:'' }}">
+                <button class="btn btn-outline-primary">Сохранить</button>
+              </div>
+            </form>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="text-muted">Вопросов пока нет.</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'add_faq' course.id %}">{% csrf_token %}
+          <div class="input-group">
+            <input name="question" class="form-control" placeholder="Задать вопрос...">
+            <button class="btn btn-outline-secondary">Отправить</button>
+          </div>
+        </form>
+        {% else %}
+          <p><a href="{% url 'login' %}">Войдите</a>, чтобы задать вопрос.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5>Сравнить курсы</h5>
+        <form method="get" action="{% url 'compare' %}">
+          <div class="mb-2">
+            <input type="number" name="a" class="form-control" placeholder="ID курса A" required>
+          </div>
+          <div class="mb-2">
+            <input type="number" name="b" class="form-control" placeholder="ID курса B" required>
+          </div>
+          <button class="btn btn-outline-secondary w-100">Сравнить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

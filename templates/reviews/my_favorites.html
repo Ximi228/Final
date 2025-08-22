@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Моё избранное</h3>
+<div class="row row-cols-1 row-cols-md-3 g-3">
+  {% for course in courses %}
+    <div class="col">
+      <div class="card h-100 shadow-sm hover-raise">
+        {% if course.cover %}
+        <img src="{{ course.cover.url }}" class="card-img-top" style="height:180px;object-fit:cover;">
+        {% endif %}
+        <div class="card-body">
+          <h5 class="card-title">{{ course.title }}</h5>
+          <div class="d-flex align-items-center gap-2">
+            <div class="stars" data-value="{{ course.rating|default:0 }}"></div>
+            <span class="small text-muted">({{ course.reviews_count|default:0 }})</span>
+          </div>
+          <p class="mt-2">{{ course.price }} ₽</p>
+          <a href="{% url 'course_detail' course.id %}" class="btn btn-outline-primary btn-sm">Открыть</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">Пусто.</p>
+  {% endfor %}
+</div>
+{% endblock %}
